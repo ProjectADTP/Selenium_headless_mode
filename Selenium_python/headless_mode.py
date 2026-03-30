@@ -20,9 +20,9 @@ CONFIG = {
 
 LOCATORS = {
     'login_page': {
-        'username': (By.ID, 'user-name'),
-        'password': (By.ID, 'password'),
-        'login_button': (By.ID, 'login-button'),
+        'username': [(By.ID, 'user-name'), 'Username'],
+        'password': [(By.ID, 'password'), 'Password'],
+        'login_button':[ (By.ID, 'login-button'), 'Login'],
     },
     'products_page': {
         'title': (By.CLASS_NAME, 'title')
@@ -45,56 +45,37 @@ def open_browser(driver): #Открытие сайта указанным бра
     print("Сайт открыт")
 
 
-def close_browser(driver): #Закрытие сайта указанным браузером
-    #Закрытие сайта
-    driver.quit()
-
-
 def fill_in_the_fields(driver, locator, field_value):
-    # Получение ссылки на элемент (поле) ввода по его локатору
-    user_name = driver.find_element(*locator)
-    # Установка значения в поле
-    user_name.send_keys(field_value)
+    # Установка значения в поле по локатору
+    driver.find_element(*locator[0]).send_keys(field_value)
     # Вывод сообщения в консоль
-    print(f"Поле \"{user_name.get_attribute('value')}\" заполнено")
+    print(f"Поле \"{locator[1]}\" заполнено")
     time.sleep(1) # Задержка перед выполнением следующей команды
 
 
-
 def click_login_button(driver, locator): # Нажатие кнопки Login
-    # получение ссылки на кнопку авторизации Login
-    login_button = driver.find_element(*locator)
-    # Получение имени поля
-    button_text = login_button.get_attribute('value')
-    login_button.click() # Нажатие на кнопку
+    # Нажатие на кнопку по локатору
+    driver.find_element(*locator[0]).click()
     # Вывод сообщения в консоль
-    print(f"Кнопка \"{button_text}\" нажата")
+    print(f"Кнопка \"{locator[1]}\" нажата")
     time.sleep(1) # Задержка перед выполнением следующей команды
 
 
 def check_url(driver, expected_url):
     # Проверка совпадения текущего адреса страницы с адресом страницы списка товаров
-    if  driver.current_url == expected_url:
-        # Вывод сообщения в консоль
-        print("Тест на совпадение адреса страницы с ожидаемым пройден!")
-        # Задержка перед выполнением следующей команды
-        time.sleep(1)
-    else:
-        print(f"Ожидался URL: {expected_url}, получен: {driver.current_url}")
+    assert driver.current_url == expected_url, \
+        f"URL не совпадает!\nОжидался: {expected_url}, получен: {driver.current_url}"
+
+    print("Тест на совпадение адреса страницы с ожидаемым пройден!")
 
 
 def check_element_text(driver, locator, expected_text):
     # Проверка что страница загружена
     actual_text = driver.find_element(*locator).text
+    assert actual_text == expected_text, \
+        f"Ожидался текст: '{expected_text}', получен: '{actual_text}"
 
-    if actual_text == expected_text:
-        # Вывод сообщения в консоль
-        print("Тест на загрузку страницы пройден!")
-        # Задержка перед выполнением следующей команды
-        time.sleep(1)
-    else:
-        # Вывод сообщения в консоль
-        print(f"Ожидался текст: '{expected_text}', получен: '{actual_text}'")
+    print("Тест на загрузку страницы пройден!")
 
 
 def main(): # Основная программа
@@ -126,7 +107,7 @@ def main(): # Основная программа
     check_url(driver, CONFIG['expected_inventory_url'])
     check_element_text(driver, LOCATORS['products_page']['title'], 'Products')
 
-    close_browser(driver) # Закрытие браузера
+    driver.quit() # Закрытие браузера
 
 
 if __name__ == '__main__':
